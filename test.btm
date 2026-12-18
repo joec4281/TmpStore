@@ -1,0 +1,31 @@
+@SETLOCAL
+@ECHO OFF
+if isdir r:\temp set temp=r:\temp
+if plugin tmpstore plugin /u tmpstore
+if exist .\bin\release\tmpstore.dll del /q .\bin\release\tmpstore.dll
+
+dotnet build tmpstore.csproj -c Release -v:diag 
+
+iff %? ne 0 then
+  echo Error when using dotnet to complile project: %?
+  color bright green on black
+  quit 
+endiff
+
+color bright green on black
+
+echo.
+echo Loading plugin
+plugin /l bin\release\tmpstore.dll
+
+echo.
+echo Plugin Info
+plugin /i tmpstore
+echo.
+
+echo Storing command output to slot 0
+tmpstore 0 echo Line1^nLine2^nLine3^n^nLine5
+echo @tmpread[0]: %@tmpread[0]
+
+plugin /u tmpstore
+ENDLOCAL
