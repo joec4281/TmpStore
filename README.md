@@ -1,3 +1,26 @@
+**2026-12-23**
+
+Using `UNQLITE` and `SETARRAY` as the engine to store/read command output to/from memory slots, I have created;
+
+* `tmpstore.unqlite.btm`
+* `tmpstore.setarray.btm`
+
+Review the comments in each `.btm` for issues and limitations.
+
+Copy the file to `tmpstore.btm` once you've decided which one you want to use as the `tmpstore`.  
+  
+I use an `Alias` to run `tmpstore.btm`;
+```powershell
+which tmpstore
+tmpstore is an alias : tmpstore.btm %1 %2
+```
+  
+As with the plugin I created,    
+no text is stored to a disk file,    
+all text is stored in memory.  
+
+**2026-12-18**
+
 A plugin for Take Command Console that stores/reads command output to/from memory slots.
 
 Use at your own risk.

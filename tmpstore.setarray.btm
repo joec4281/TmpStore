@@ -1,0 +1,81 @@
+@SETLOCAL
+@ECHO OFF
+if isdir r:\temp set temp=r:\temp
+
+COMMENT
+When using [TakeCommand.PowerShellHost]::InvokeCommand,
+the command's standard output is redirected to a temporary file and read back.
+
+This causes an error when NoClobber is enabled.
+ENDCOMMENT
+
+COMMENT
+Commands that include expansion and special characters cause problems.
+ENDCOMMENT 
+
+iff %1 eq view then
+  Gosub StartTmpStore
+  do slot=0 to 9
+    echo TMPSTORE %slot: %tmpstore[%slot]
+  enddo
+  quit
+endiff 
+
+iff %# lt 1 then
+  echo USAGE: %_batchname 0 echo This is a test
+  echo        %_batchname view 
+  echo.
+  echo When you do %_batchname 0 the value stored in the slot will be displayed. 
+  quit
+endiff
+
+iff not %@numeric[%1] then
+  echo USAGE: %_batchname slot# echo This is a test
+  echo slot# must be a numeric value [0-9]
+  echo EXAMPLE: %_batchname 0 echo This is a test
+  echo          %_batchname view 
+  echo.
+  echo When you do %_batchname 0 the value stored in the slot will be displayed. 
+  quit
+endiff 
+
+set slot=%1
+set command=%2$
+
+Gosub StartTmpStore
+
+iff %# eq 1 then
+  echo %tmpstore[%slot]
+  quit
+endiff
+
+iff %@option[NoClobber] eq Yes then
+  :: Save the current value for NoClobber
+  set NoClobber=Yes
+  :: Turn NoClobber off
+  setdos /n0
+else
+  :: Save the current value for NoClobber
+  set NoClobber=No
+endiff
+
+set tmpstore[%slot]=%@pshell[[TakeCommand.PowerShellHost]::InvokeCommand('%command')]
+echo %tmpstore[%slot]
+
+:: Restore NoClobber to original value
+iff %NoClobber eq Yes then
+  setdos /n1
+else
+  setdos /n0
+endiff
+
+ENDLOCAL 
+quit
+
+:StartTmpStore
+iff %@arrayinfo[tmpstore,1] eq -1 then
+  setarray tmpstore[10]
+  call %_batchname %1 %2$
+  quit 
+endiff
+return

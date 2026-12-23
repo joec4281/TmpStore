@@ -1,0 +1,71 @@
+@SETLOCAL
+@ECHO OFF
+if isdir r:\temp set temp=r:\temp
+
+COMMENT
+When using [TakeCommand.PowerShellHost]::InvokeCommand,
+the command's standard output is redirected to a temporary file and read back.
+
+This causes an error when NoClobber is enabled.
+ENDCOMMENT
+
+COMMENT
+Ref: https://jpsoft.com/forums/threads/unqlite-and-mem-2026.13590/
+
+There is no method to determine if an UNQLITE :mem: file is open or closed.
+If the UNQLITE :mem: file is closed,
+  and read/write attempts are made,
+  errors will result.
+ENDCOMMENT 
+
+iff %# lt 1 then
+  echo USAGE: %_batchname 0 echo This is a test
+  echo.
+  echo When you do %_batchname 0 the value stored in the slot will be displayed. 
+  quit
+endiff
+
+iff not %@numeric[%1] then
+  echo USAGE: %_batchname slot# echo This is a test
+  echo slot# must be a numeric value [0-9]
+  echo EXAMPLE: %_batchname 0 echo This is a test
+  echo.
+  echo When you do %_batchname 0 the value stored in the slot will be displayed. 
+  quit
+endiff 
+
+set slot=%1
+set command=%2$
+
+iff "%_unq_db" ne ":mem:" then
+  unqlite /db:":mem:" /rwc
+  call %_batchname %1 %2$
+  quit 
+endiff
+
+iff %# eq 1 then
+  unqlite /db:":mem:" /r "tmpstore%slot"
+  quit
+endiff
+
+iff %@option[NoClobber] eq Yes then
+  :: Save the current value for NoClobber
+  set NoClobber=Yes
+  :: Turn NoClobber off
+  setdos /n0
+else
+  :: Save the current value for NoClobber
+  set NoClobber=No
+endiff
+
+unqlite /db:":mem:" /kvs "tmpstore%slot" "%@pshell[[TakeCommand.PowerShellHost]::InvokeCommand('%command')]"
+unqlite /db:":mem:" /r "tmpstore%slot"
+
+:: Restore NoClobber to original value
+iff %NoClobber eq Yes then
+  setdos /n1
+else
+  setdos /n0
+endiff
+
+ENDLOCAL

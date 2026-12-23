@@ -57,6 +57,8 @@ public class tmpstore : ITCCPlugin
 
         try
         {
+            String result = TakeCommand.PluginHost.InvokeCommand("echo %@option[NoClobber]");
+            Console.WriteLine($"No Clobber:  {result}");
             _tmpSlots[slot] = TakeCommand.PluginHost.InvokeCommand(command);
             return 0;
         }
